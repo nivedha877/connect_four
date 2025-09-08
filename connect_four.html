@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="connect_four.css">
+  <title>Connect Four UI</title>
+</head>
+
+<body>
+  <p id="status">Player 🔴's turn</p>
+  <button id="restart" class="restart">Restart</button>
+
+  <div class="board">
+    
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <!-- row 2 -->
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <!-- row 3 -->
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <!-- row 4 -->
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <!-- row 5 -->
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <!-- row 6 -->
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <script>
+    let currentPlayer = 'black';
+    let gameOver = false;
+
+    const cells = document.querySelectorAll('.cell');
+    const columns = 7;
+    const rows = 6;
+    const board = Array.from({ length: rows }, () => Array(columns).fill(null));
+
+    function checkWin(board, currentPlayer) {
+      // Horizontal
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col <= columns - 4; col++) {
+          if (
+            board[row][col] === currentPlayer &&
+            board[row][col + 1] === currentPlayer &&
+            board[row][col + 2] === currentPlayer &&
+            board[row][col + 3] === currentPlayer
+          ) {
+            alert(currentPlayer + " wins!");
+            return true;
+          }
+        }
+      }
+
+      // Vertical
+      for (let col = 0; col < columns; col++) {
+        for (let row = 0; row <= rows - 4; row++) {
+          if (
+            board[row][col] === currentPlayer &&
+            board[row + 1][col] === currentPlayer &&
+            board[row + 2][col] === currentPlayer &&
+            board[row + 3][col] === currentPlayer
+          ) {
+            alert(currentPlayer + " wins!");
+            return true;
+          }
+        }
+      }
+
+      // Diagonal (bottom-left to top-right)
+      for (let row = 0; row <= rows - 4; row++) {
+        for (let col = 0; col <= columns - 4; col++) {
+          if (
+            board[row][col] === currentPlayer &&
+            board[row + 1][col + 1] === currentPlayer &&
+            board[row + 2][col + 2] === currentPlayer &&
+            board[row + 3][col + 3] === currentPlayer
+          ) {
+            alert(currentPlayer + " wins!");
+            return true;
+          }
+        }
+      }
+
+      // Diagonal (top-left to bottom-right)
+      for (let row = 0; row <= rows - 4; row++) {
+        for (let col = 3; col < columns; col++) {
+          if (
+            board[row][col] === currentPlayer &&
+            board[row + 1][col - 1] === currentPlayer &&
+            board[row + 2][col - 2] === currentPlayer &&
+            board[row + 3][col - 3] === currentPlayer
+          ) {
+            alert(currentPlayer + " wins!");
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    document.querySelector('.board').addEventListener('click', function (e) {
+      if (gameOver) return;
+
+      const cellIndex = Array.from(cells).indexOf(e.target);
+      if (cellIndex === -1) return;
+
+      const col = cellIndex % columns;
+
+      for (let row = rows - 1; row >= 0; row--) {
+        if (!board[row][col]) {
+          board[row][col] = currentPlayer;
+          const uiIndex = row * columns + col;
+          cells[uiIndex].classList.add(currentPlayer);
+
+          if (checkWin(board, currentPlayer)) {
+            document.getElementById('status').textContent =
+              (currentPlayer === 'black' ? '⚫' : '🔴') + ' wins!';
+            gameOver = true;
+            return;
+          }
+
+          currentPlayer = currentPlayer === 'black' ? 'red' : 'black';
+          document.getElementById('status').textContent =
+            currentPlayer === 'black' ? "Player ⚫'s turn" : "Player 🔴's turn";
+          break;
+        }
+      }
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      // Reset board array
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          board[row][col] = null;
+        }
+      }
+
+      // Clear UI cells
+      cells.forEach(cell => cell.classList.remove('black', 'red'));
+
+      // Reset status
+      currentPlayer = 'black';
+      document.getElementById('status').textContent = "Player 🔴's turn";
+      gameOver = false;
+    });
+  </script>
+</body>
+
+</html>
